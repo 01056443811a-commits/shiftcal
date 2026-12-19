@@ -1,5 +1,5 @@
-// 앱 파일을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요 (v1 → v2 ...)
-const CACHE = "shiftcal-v1";
+// 앱 파일을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요 (v3 → v4 ...)
+const CACHE = "shiftcal-v3";
 const FILES = [
   "./",
   "./index.html",
@@ -22,10 +22,20 @@ self.addEventListener("activate", e => {
   );
 });
 
-// 캐시 우선, 없으면 네트워크
+// 인터넷이 되면 항상 최신 파일을 받아 오고, 안 되면 저장해 둔 파일로 동작 (오프라인)
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).catch(() => caches.match("./index.html")))
+    fetch(e.request.url, { cache: "no-cache" })
+      .then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match("./index.html")))
   );
 });
