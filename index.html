@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>교대근무 달력</title>
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="교대달력">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f1f5f9; --sub:#94a3b8;
+  --day:#f59e0b; --day-bg:#78350f; --night:#818cf8; --night-bg:#312e81; --off:#34d399; --off-bg:#064e3b;
+  --today:#38bdf8;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f1f5f9; --card:#ffffff; --line:#e2e8f0; --text:#0f172a; --sub:#64748b;
+    --day-bg:#fef3c7; --night-bg:#e0e7ff; --off-bg:#d1fae5; --day:#b45309; --night:#4338ca; --off:#047857; --today:#0284c7; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 4px 8px}
+header h1{font-size:20px;margin:0}
+.teams{display:flex;gap:8px;margin:4px 0 12px}
+.teams button{flex:1;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--sub);font-size:16px;font-weight:700}
+.teams button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px}
+.nav .title{font-size:18px;font-weight:700;text-align:center}
+.nav .title small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.today-btn{display:block;margin:0 auto 10px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.dow:first-child{color:#f87171}.dow:last-child{color:#60a5fa}
+.cell{position:relative;aspect-ratio:1/1.25;border-radius:10px;border:2px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 6px;background:var(--card)}
+.cell.empty{background:transparent}
+.cell .d{font-size:13px;font-weight:600}
+.cell .s{font-size:15px;font-weight:800}
+.cell.주{background:var(--day-bg)} .cell.주 .s{color:var(--day)}
+.cell.야{background:var(--night-bg)} .cell.야 .s{color:var(--night)}
+.cell.휴{background:var(--card)} .cell.휴 .s{color:var(--off);font-weight:600;font-size:13px}
+.cell.sun .d{color:#f87171}.cell.sat .d{color:#60a5fa}
+.cell.today{border-color:var(--today)}
+.cell.sel{outline:2px solid var(--text);outline-offset:1px}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stat{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--sub)}
+.stat.주 b{color:var(--day)}.stat.야 b{color:var(--night)}.stat.휴 b{color:var(--off)}
+.panel{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px}
+.panel h2{font-size:14px;margin:0 0 8px;color:var(--sub);font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{font-weight:700}
+.badge{padding:3px 12px;border-radius:999px;font-weight:800;font-size:14px}
+.badge.주{background:var(--day-bg);color:var(--day)}
+.badge.야{background:var(--night-bg);color:var(--night)}
+.badge.휴{background:var(--off-bg);color:var(--off)}
+.row.me .t::after{content:" (내 조)";font-weight:400;color:var(--sub);font-size:12px}
+footer{text-align:center;color:var(--sub);font-size:11px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><h1>📅 교대근무 달력</h1></header>
+
+<div class="teams" id="teams"></div>
+
+<div class="nav">
+  <button id="prev" aria-label="이전 달">‹</button>
+  <div class="title" id="title"></div>
+  <button id="next" aria-label="다음 달">›</button>
+</div>
+<button class="today-btn" id="goToday">오늘로 이동</button>
+
+<div class="grid" id="dow"></div>
+<div class="grid" id="cal"></div>
+
+<div class="stats" id="stats"></div>
+
+<div class="panel">
+  <h2 id="detailTitle"></h2>
+  <div id="detail"></div>
+</div>
+
+<footer>2027-01-01 기준 · 28일 주기 · 오프라인에서도 동작</footer>
+
+<script>
+/* ===== 근무 패턴 (2027-01-01이 1일째) ===== */
+const PATTERNS = {
+  A: "야야야휴휴주주휴휴휴야야휴휴주주주휴휴야야휴휴휴주주휴휴",
+  B: "휴휴휴주주휴휴야야야휴휴주주휴휴휴야야휴휴주주주휴휴야야",
+  C: "휴휴휴야야휴휴주주주휴휴야야휴휴휴주주휴휴야야야휴휴주주",
+  D: "주주주휴휴야야휴휴휴주주휴휴야야야휴휴주주휴휴휴야야휴휴"
+};
+const CYCLE = 28;
+const BASE = Date.UTC(2027, 0, 1);
+const DOW = ["일","월","화","수","목","금","토"];
+const TEAMS = Object.keys(PATTERNS);
+
+function shiftOf(team, y, m, d){          // m: 0~11
+  const diff = Math.round((Date.UTC(y, m, d) - BASE) / 86400000);
+  const idx = ((diff % CYCLE) + CYCLE) % CYCLE;
+  return PATTERNS[team][idx];
+}
+
+/* ===== 상태 ===== */
+const store = {
+  get(k, def){ try{ return localStorage.getItem(k) ?? def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+};
+let team = store.get("team", "A");
+if(!PATTERNS[team]) team = "A";
+const now = new Date();
+let year = now.getFullYear(), month = now.getMonth();
+let sel = {y: now.getFullYear(), m: now.getMonth(), d: now.getDate()};
+
+const $ = id => document.getElementById(id);
+
+/* ===== 렌더링 ===== */
+function renderTeams(){
+  $("teams").innerHTML = TEAMS.map(t =>
+    `<button data-t="${t}" class="${t===team?'on':''}">${t}조</button>`).join("");
+  $("teams").querySelectorAll("button").forEach(b => b.onclick = () => {
+    team = b.dataset.t; store.set("team", team); render();
+  });
+}
+
+function renderCal(){
+  $("dow").innerHTML = DOW.map(d => `<div class="dow">${d}</div>`).join("");
+  $("title").innerHTML = `${year}년 ${month+1}월<small>${team}조</small>`;
+
+  const first = new Date(year, month, 1).getDay();
+  const last = new Date(year, month+1, 0).getDate();
+  const cnt = {주:0, 야:0, 휴:0};
+  let html = "";
+  for(let i=0;i<first;i++) html += `<div class="cell empty"></div>`;
+  for(let d=1; d<=last; d++){
+    const s = shiftOf(team, year, month, d);
+    cnt[s]++;
+    const w = new Date(year, month, d).getDay();
+    const isToday = (year===now.getFullYear() && month===now.getMonth() && d===now.getDate());
+    const isSel = (year===sel.y && month===sel.m && d===sel.d);
+    html += `<div class="cell ${s} ${w===0?'sun':''} ${w===6?'sat':''} ${isToday?'today':''} ${isSel?'sel':''}" data-d="${d}">
+      <span class="d">${d}</span><span class="s">${s}</span></div>`;
+  }
+  $("cal").innerHTML = html;
+  $("cal").querySelectorAll(".cell[data-d]").forEach(c => c.onclick = () => {
+    sel = {y: year, m: month, d: +c.dataset.d}; render();
+  });
+  $("stats").innerHTML = ["주","야","휴"].map(k =>
+    `<div class="stat ${k}"><b>${cnt[k]}</b><span>${{주:"주간",야:"야간",휴:"휴무"}[k]}</span></div>`).join("");
+}
+
+function renderDetail(){
+  const w = new Date(sel.y, sel.m, sel.d).getDay();
+  const isToday = (sel.y===now.getFullYear() && sel.m===now.getMonth() && sel.d===now.getDate());
+  $("detailTitle").textContent =
+    `${sel.y}년 ${sel.m+1}월 ${sel.d}일 (${DOW[w]})${isToday ? " · 오늘" : ""} — 전체 조 근무`;
+  $("detail").innerHTML = TEAMS.map(t => {
+    const s = shiftOf(t, sel.y, sel.m, sel.d);
+    return `<div class="row ${t===team?'me':''}"><span class="t">${t}조</span><span class="badge ${s}">${{주:"주간",야:"야간",휴:"휴무"}[s]}</span></div>`;
+  }).join("");
+}
+
+function render(){ renderTeams(); renderCal(); renderDetail(); }
+
+$("prev").onclick = () => { month--; if(month<0){month=11;year--;} renderCal(); };
+$("next").onclick = () => { month++; if(month>11){month=0;year++;} renderCal(); };
+$("goToday").onclick = () => {
+  const n = new Date(); year = n.getFullYear(); month = n.getMonth();
+  sel = {y:year, m:month, d:n.getDate()}; render();
+};
+
+// 좌우 스와이프로 달 이동
+let sx = null;
+$("cal").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, {passive:true});
+$("cal").addEventListener("touchend", e => {
+  if(sx===null) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if(Math.abs(dx) > 60) (dx<0 ? $("next") : $("prev")).click();
+});
+
+render();
+
+// 앱을 다시 열 때 날짜가 바뀌었으면 새로고침
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState==="visible" && new Date().getDate() !== now.getDate()) location.reload();
+});
+
+/* ===== 서비스 워커 (오프라인) ===== */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
