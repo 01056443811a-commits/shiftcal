@@ -1,5 +1,5 @@
-// 앱 파일을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요 (v6 → v7 ...)
-const CACHE = "shiftcal-v6";
+// 앱 파일을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요 (v7 → v8 ...)
+const CACHE = "shiftcal-v7";
 const FILES = [
   "./",
   "./index.html",
