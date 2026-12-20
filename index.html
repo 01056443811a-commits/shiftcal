@@ -4,74 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>교대근무 달력</title>
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="교대달력">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
+/* 색상은 참고 사진에서 직접 뽑은 값: D #f8d748 / N #424242 / 휴 빨강 글자 / 격자선 #e6e6e6 */
 :root{
-  --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f1f5f9; --sub:#94a3b8;
-  --today:#38bdf8; --hol:#f87171; --sat:#60a5fa; --chg:#fb923c;
+  --bg:#ffffff; --card:#f4f5f7; --line:#e6e6e6; --ink:#444444; --text:#222222; --sub:#8b9098;
+  --sun:#e84f54; --sat:#3c84f0; --hol:#dd4f41; --dot:#f74948; --chg:#f74948; --today:#3c84f0; --sel:#444444;
+  --dfill:#f8d748; --dletter:#404040; --nfill:#424242; --rest:#e0606e; --ring:transparent;
+  --hair:#f0f0f0; --sep:#dcdcdc; --mehl:#fef9dc;
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#f1f5f9; --card:#ffffff; --line:#e2e8f0; --text:#0f172a; --sub:#64748b;
-    --today:#0284c7; --hol:#dc2626; --sat:#2563eb; --chg:#ea580c; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f172a; --card:#1e293b; --line:#2a3548; --ink:#d7dce4; --text:#f1f5f9; --sub:#94a3b8;
+    --sun:#f87171; --sat:#60a5fa; --hol:#f87171; --sel:#e5e7eb; --rest:#ff7d8c; --nfill:#4b5563; --ring:rgba(255,255,255,.28);
+    --hair:#1f2a3d; --sep:#263248; --mehl:rgba(250,204,21,.13); }
 }
-/* 근무 색상: D = 노랑 바탕/검정 글자, N = 검정 바탕/흰 글자, 휴 = 흰 바탕/빨강 글자 */
-.k-d{--bg2:#facc15;--fg2:#111111;--ltr:#111111;--hol2:#b91c1c;--sat2:#1d4ed8}
-.k-n{--bg2:#000000;--fg2:#ffffff;--ltr:#ffffff;--hol2:#fca5a5;--sat2:#93c5fd}
-.k-h{--bg2:#ffffff;--fg2:#111111;--ltr:#dc2626;--hol2:#dc2626;--sat2:#1d4ed8}
-.k-n{box-shadow:inset 0 0 0 1px #475569}
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-body{padding:env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 92px);max-width:560px;margin:0 auto}
-header{padding:14px 4px 8px}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 92px);max-width:560px;margin:0 auto}
+header{padding:12px 14px 6px}
 header h1{font-size:20px;margin:0}
-.teams{display:flex;gap:8px;margin:4px 0 12px}
+.pad{padding:0 12px}
+.teams{display:flex;gap:8px;margin:4px 12px 10px}
 .teams button{flex:1;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);
-  color:var(--sub);font-size:16px;font-weight:700}
+  color:var(--sub);font-size:16px;font-weight:700;font-family:inherit}
 .teams button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-.nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:4px 12px 8px}
 .nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px}
 .nav .title{font-size:18px;font-weight:700;text-align:center}
 .nav .title small{display:block;font-size:12px;color:var(--sub);font-weight:400}
-.today-btn{display:block;margin:0 auto 10px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px}
-.warn{display:none;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--card);color:var(--chg);font-size:12px;text-align:center}
+.today-btn{display:block;margin:0 auto 8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:13px;font-family:inherit}
+.warn{display:none;margin:0 12px 8px;padding:6px 10px;border-radius:8px;background:var(--card);color:var(--chg);font-size:12px;text-align:center}
 .view{display:none}
 .view.on{display:block}
 
+/* ----- 근무 표시: D = 노랑 원 / N = 진회색 원 / 휴 = 빨간 글자 (원 없음) ----- */
+.sbx{position:relative;display:inline-block;flex:none}
+.sb{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:50%;font-weight:800;line-height:1}
+.sb.k-d{background:var(--dfill);color:var(--dletter)}
+.sb.k-n{background:var(--nfill);color:#fff;box-shadow:0 0 0 1px var(--ring)}
+.sb.k-h{background:transparent;color:var(--rest)}
+.dot{position:absolute;top:-2px;right:-3px;width:6px;height:6px;border-radius:50%;background:var(--dot)}
+
 /* ----- 월 달력 ----- */
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.dow{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
-.dow:first-child{color:var(--hol)}.dow:last-child{color:var(--sat)}
-.cell{position:relative;min-height:92px;border-radius:10px;border:2px solid transparent;background:var(--bg2);
-  padding:4px 1px;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;cursor:pointer}
-.cell.empty{background:transparent;box-shadow:none;cursor:default}
-.cell .d{font-size:13px;font-weight:700;line-height:1.1;color:var(--fg2)}
-.cell .h{font-size:8.5px;color:var(--hol2);font-weight:700;line-height:1.1;min-height:10px;max-width:100%;
-  white-space:nowrap;overflow:hidden;letter-spacing:-.4px}
-.cell .s{font-size:17px;font-weight:800;line-height:1.2;color:var(--ltr)}
-.cell .m{font-size:9px;line-height:1.2;color:var(--fg2);opacity:.85;width:100%;padding:0 2px;text-align:center;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;max-height:2.45em}
-.cell.sun .d,.cell.hol .d{color:var(--hol2)}
-.cell.sat:not(.hol) .d{color:var(--sat2)}
-.cell.today{border-color:var(--today)}
-.cell.sel{outline:2px solid var(--text);outline-offset:1px}
-.cell.ov::after,.chip.ov::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--chg)}
-.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 0;font-size:11px;color:var(--sub);align-items:center}
-.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--chg);margin-right:4px}
-.legend em{font-style:normal;color:var(--hol);font-weight:700;margin-right:4px}
-.lchip{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:5px;font-weight:800;font-size:11px;
-  background:var(--bg2);color:var(--ltr);margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{text-align:center;font-size:12px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--line)}
+.dow:first-child{color:var(--sun)}.dow:last-child{color:var(--sat)}
+#cal{border-left:1px solid var(--line)}
+.cell{position:relative;min-height:96px;padding:3px 0 4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
+.cell .top{display:flex;justify-content:space-between;align-items:baseline;gap:1px;padding:0 3px;min-height:17px}
+.cell .d{font-size:12px;font-weight:500;color:var(--ink);line-height:1.3}
+.cell.sun .d,.cell.hol .d{color:var(--sun)}
+.cell.sat:not(.hol) .d{color:var(--sat)}
+.cell .h{font-size:8px;color:var(--hol);font-weight:600;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;min-width:0;line-height:1.5}
+.cell .l{font-size:9px;color:var(--ink);opacity:.8;white-space:nowrap;letter-spacing:-.3px;line-height:1.5}
+.cell .bw{display:flex;justify-content:center;margin-top:6px}
+.cell .m{margin-top:4px;padding:0 3px;font-size:9px;line-height:1.25;color:var(--ink);text-align:left;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;max-height:3.9em}
+.cell.out{opacity:.22}
+.cell.today .d{background:var(--today);color:#fff !important;border-radius:999px;padding:0 5px;margin-left:-2px}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--sel)}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 12px 0;font-size:11px;color:var(--sub);align-items:center}
+.legend > span{display:inline-flex;align-items:center;gap:5px}
+.legend .dotl{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot)}
+.legend em{font-style:normal;color:var(--sun);font-weight:700}
 
 /* ----- 상세 패널 ----- */
-.panel{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
+.panel{background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 12px 0}
 .panel h2{font-size:14px;margin:0 0 8px;color:var(--sub);font-weight:600}
 .panel h3{font-size:13px;margin:14px 0 6px;color:var(--sub);font-weight:600}
 .dtitle{font-size:17px;font-weight:800;margin:0 0 4px}
@@ -81,16 +89,13 @@ header h1{font-size:20px;margin:0}
 .row:first-of-type{border-top:0}
 .row .t{font-weight:700}
 .row.me .t::after{content:" (내 조)";font-weight:400;color:var(--sub);font-size:12px}
-.badge{padding:3px 14px;border-radius:999px;font-weight:800;font-size:15px;background:var(--bg2);color:var(--ltr)}
-.badge small{font-weight:600;font-size:11px;margin-left:6px;color:var(--fg2);opacity:.85}
+.rv{display:flex;align-items:center;gap:8px}
+.rv small{font-size:11px;color:var(--sub)}
 .seg{display:flex;gap:6px}
-.seg button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);
-  display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit}
-.seg button b{font-size:17px;font-weight:800}
+.seg button{flex:1;padding:8px 0 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
 .seg button small{font-size:11px;color:var(--sub)}
-.seg button.on{background:var(--bg2);border-color:var(--bg2)}
-.seg button.on b{color:var(--ltr)}
-.seg button.on small{color:var(--fg2)}
+.seg button.on{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
 .seg button.reset{flex:1.2;color:var(--chg);border-color:var(--chg);font-size:14px;font-weight:700;justify-content:center}
 .seg button:disabled{opacity:.35}
 .hint{font-size:12px;color:var(--sub);margin:6px 0 0;line-height:1.5}
@@ -106,28 +111,33 @@ textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:v
 .empty-note{color:var(--sub);font-size:13px;padding:4px 0}
 details summary{cursor:pointer;font-weight:700;font-size:14px}
 details .btns{display:flex;gap:8px;margin-top:8px}
-details .btns button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px;font-weight:700}
+details .btns button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;font-weight:700;font-family:inherit}
 details p{font-size:12px;color:var(--sub);line-height:1.5;margin:8px 0}
 
-/* ----- 전체 조 근무 탭 ----- */
-.orow{display:grid;grid-template-columns:76px repeat(4,minmax(0,1fr));gap:4px;align-items:center;padding:3px 4px;border-radius:10px;cursor:pointer}
-.orow.ohead{position:sticky;top:0;z-index:5;background:var(--bg);cursor:default;padding:6px 4px;border-bottom:1px solid var(--line);border-radius:0}
-.orow.wk{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}
-.orow.tod{background:var(--card);outline:2px solid var(--today)}
-.ot{text-align:center;font-weight:800;font-size:15px;color:var(--sub)}
-.ot.me{color:var(--text);text-decoration:underline;text-underline-offset:4px}
-.od{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 4px;line-height:1.15}
-.od b{font-size:16px}
-.od span{font-size:11px;color:var(--sub)}
-.od i{font-style:normal;font-size:10px;color:var(--sub)}
-.od em{flex-basis:100%;font-style:normal;font-size:9.5px;color:var(--hol);font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden}
-.orow.red .od b,.orow.red .od span{color:var(--hol)}
-.orow.blue .od b,.orow.blue .od span{color:var(--sat)}
-.chip{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;font-weight:800;font-size:16px;
-  background:var(--bg2);color:var(--ltr)}
+/* ----- 전체 조 근무 탭 (주 단위) ----- */
+#all{padding:0}
+.whead,.wdr,.wrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.whead{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 3px;font-size:12px;text-align:center;color:var(--ink)}
+.whead .red{color:var(--sun)}.whead .blue{color:var(--sat)}
+.wk{border-bottom:4px solid var(--sep)}
+.wdr{border-bottom:1px solid var(--hair);padding:3px 0 4px}
+.wd{position:relative;display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:0;overflow:hidden;cursor:pointer;color:var(--ink);padding:1px 0}
+.wd .n{font-size:12px;line-height:1.4}
+.wd .h{font-size:7.5px;color:var(--hol);font-weight:600;letter-spacing:-.4px;white-space:nowrap;min-width:0;overflow:hidden}
+.wd i{position:absolute;left:2px;top:0;font-style:normal;font-size:7px;color:var(--sub)}
+.wd.red .n{color:var(--sun)}.wd.blue .n{color:var(--sat)}
+.wd.tod .n{background:var(--today);color:#fff;border-radius:999px;padding:0 5px}
+.wd.out{opacity:.22}
+.wrow{border-bottom:1px solid var(--hair);min-height:42px}
+.wrow:last-child{border-bottom:0}
+.wrow .lb{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink);border-right:1px solid var(--hair);cursor:pointer}
+.wc{display:flex;align-items:center;justify-content:center;padding:3px 0;cursor:pointer}
+.wc.out{opacity:.22}
+.wrow.me .lb,.wrow.me .wc{background:var(--mehl)}
+.mehl-sw{display:inline-block;width:14px;height:10px;border-radius:2px;background:var(--mehl);box-shadow:inset 0 0 0 1px var(--line)}
 
-footer{text-align:center;color:var(--sub);font-size:11px;margin-top:14px;line-height:1.6}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);
+footer{text-align:center;color:var(--sub);font-size:11px;margin:14px 12px 0;line-height:1.6}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--bg);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{flex:1;padding:9px 0 8px;border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;
   display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
@@ -156,16 +166,8 @@ footer{text-align:center;color:var(--sub);font-size:11px;margin-top:14px;line-he
 <section class="view" id="viewCal">
   <div class="grid" id="dow"></div>
   <div class="grid" id="cal"></div>
-  <div class="legend">
-    <span><span class="lchip k-d">D</span>주간</span>
-    <span><span class="lchip k-n">N</span>야간</span>
-    <span><span class="lchip k-h">휴</span>휴무</span>
-  </div>
-  <div class="legend">
-    <span><i></i>근무 변경</span>
-    <span><em>빨강</em>공휴일·일요일</span>
-    <span>칸 안 글씨 = 메모</span>
-  </div>
+  <div class="legend" id="lg1"></div>
+  <div class="legend" id="lg1b"></div>
 
   <div class="panel" id="detailPanel">
     <div class="dtitle" id="dtitle"></div>
@@ -201,17 +203,11 @@ footer{text-align:center;color:var(--sub);font-size:11px;margin-top:14px;line-he
 
 <!-- ===== 탭 2: 전체 근무 ===== -->
 <section class="view" id="viewAll">
-  <div class="legend" style="margin:0 0 6px">
-    <span><span class="lchip k-d">D</span>주간</span>
-    <span><span class="lchip k-n">N</span>야간</span>
-    <span><span class="lchip k-h">휴</span>휴무</span>
-    <span><i></i>근무 변경</span>
-    <span>날짜를 누르면 상세·메모</span>
-  </div>
+  <div class="legend" id="lg2" style="margin:0 12px 8px"></div>
   <div id="all"></div>
 </section>
 
-<footer>2027-01-01 기준 · 28일 주기 · 오프라인에서도 동작<br>공휴일 데이터: 2026~2031년 · 임시공휴일은 발표 후 앱 업데이트로 반영</footer>
+<footer>2027-01-01 기준 · 28일 주기 · 오프라인에서도 동작<br>공휴일·음력 데이터: 2026~2031년 · 임시공휴일은 발표 후 앱 업데이트로 반영</footer>
 
 <nav id="tabs">
   <button data-v="cal" class="on"><span>📅</span>내 달력</button>
@@ -254,6 +250,17 @@ const EXTRA = {
   "2028-04-12": ["국회의원선거", "총선"]
 };
 const HOL_FIRST = 2026, HOL_LAST = 2031;
+
+/* ===== 음력 (음력 1일·15일만 표시, 한국 음력 기준. 'M.DD' 형식, 윤달은 앞에 '윤') ===== */
+const LUNAR_LABEL = {
+  "2026-01-03":"11.15","2026-01-19":"12.01","2026-02-02":"12.15","2026-02-17":"1.01","2026-03-03":"1.15","2026-03-19":"2.01","2026-04-02":"2.15","2026-04-17":"3.01","2026-05-01":"3.15","2026-05-17":"4.01","2026-05-31":"4.15","2026-06-15":"5.01","2026-06-29":"5.15","2026-07-14":"6.01","2026-07-28":"6.15","2026-08-13":"7.01","2026-08-27":"7.15","2026-09-11":"8.01","2026-09-25":"8.15","2026-10-11":"9.01","2026-10-25":"9.15","2026-11-09":"10.01","2026-11-23":"10.15","2026-12-09":"11.01","2026-12-23":"11.15",
+  "2027-01-08":"12.01","2027-01-22":"12.15","2027-02-07":"1.01","2027-02-21":"1.15","2027-03-08":"2.01","2027-03-22":"2.15","2027-04-07":"3.01","2027-04-21":"3.15","2027-05-06":"4.01","2027-05-20":"4.15","2027-06-05":"5.01","2027-06-19":"5.15","2027-07-04":"6.01","2027-07-18":"6.15","2027-08-02":"7.01","2027-08-16":"7.15","2027-09-01":"8.01","2027-09-15":"8.15","2027-09-30":"9.01","2027-10-14":"9.15","2027-10-29":"10.01","2027-11-12":"10.15","2027-11-28":"11.01","2027-12-12":"11.15","2027-12-28":"12.01",
+  "2028-01-11":"12.15","2028-01-27":"1.01","2028-02-10":"1.15","2028-02-25":"2.01","2028-03-10":"2.15","2028-03-26":"3.01","2028-04-09":"3.15","2028-04-25":"4.01","2028-05-09":"4.15","2028-05-24":"5.01","2028-06-07":"5.15","2028-06-23":"윤5.01","2028-07-07":"윤5.15","2028-07-22":"6.01","2028-08-05":"6.15","2028-08-20":"7.01","2028-09-03":"7.15","2028-09-19":"8.01","2028-10-03":"8.15","2028-10-18":"9.01","2028-11-01":"9.15","2028-11-16":"10.01","2028-11-30":"10.15","2028-12-16":"11.01","2028-12-30":"11.15",
+  "2029-01-15":"12.01","2029-01-29":"12.15","2029-02-13":"1.01","2029-02-27":"1.15","2029-03-15":"2.01","2029-03-29":"2.15","2029-04-14":"3.01","2029-04-28":"3.15","2029-05-13":"4.01","2029-05-27":"4.15","2029-06-12":"5.01","2029-06-26":"5.15","2029-07-12":"6.01","2029-07-26":"6.15","2029-08-10":"7.01","2029-08-24":"7.15","2029-09-08":"8.01","2029-09-22":"8.15","2029-10-08":"9.01","2029-10-22":"9.15","2029-11-06":"10.01","2029-11-20":"10.15","2029-12-05":"11.01","2029-12-19":"11.15",
+  "2030-01-04":"12.01","2030-01-18":"12.15","2030-02-03":"1.01","2030-02-17":"1.15","2030-03-04":"2.01","2030-03-18":"2.15","2030-04-03":"3.01","2030-04-17":"3.15","2030-05-02":"4.01","2030-05-16":"4.15","2030-06-01":"5.01","2030-06-15":"5.15","2030-07-01":"6.01","2030-07-15":"6.15","2030-07-30":"7.01","2030-08-13":"7.15","2030-08-29":"8.01","2030-09-12":"8.15","2030-09-27":"9.01","2030-10-11":"9.15","2030-10-27":"10.01","2030-11-10":"10.15","2030-11-25":"11.01","2030-12-09":"11.15","2030-12-25":"12.01",
+  "2031-01-08":"12.15","2031-01-23":"1.01","2031-02-06":"1.15","2031-02-22":"2.01","2031-03-08":"2.15","2031-03-23":"3.01","2031-04-06":"3.15","2031-04-22":"윤3.01","2031-05-06":"윤3.15","2031-05-21":"4.01","2031-06-04":"4.15","2031-06-20":"5.01","2031-07-04":"5.15","2031-07-19":"6.01","2031-08-02":"6.15","2031-08-18":"7.01","2031-09-01":"7.15","2031-09-17":"8.01","2031-10-01":"8.15","2031-10-16":"9.01","2031-10-30":"9.15","2031-11-15":"10.01","2031-11-29":"10.15","2031-12-14":"11.01","2031-12-28":"11.15"
+};
+function lunarLabel(y, m, d){ return LUNAR_LABEL[keyOf(y, m, d)] || ""; }
 
 const dayMs = n => n * 86400000;
 const msOf = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d); };
@@ -336,7 +343,7 @@ function buildYear(y){
   const out = {};
   Object.keys(byDate).forEach(ms => {
     const list = byDate[ms];
-    out[keyOfMs(+ms)] = {names: list.map(e => e.name), short: list.map(e => e.short).join("·")};
+    out[keyOfMs(+ms)] = {names: list.map(e => e.name), short: (list.find(e => !e.group) || list[0]).short};
   });
   subs.forEach(s => { out[keyOfMs(s.ms)] = {names: [s.name], short: s.short, sub: true}; });
   return (holCache[y] = out);
@@ -363,10 +370,16 @@ function effShift(team, y, m, d){
 }
 function isChanged(team, y, m, d){ return !!OV[team + "|" + keyOf(y, m, d)]; }
 
-/* ===== 화면에 보이는 글자/색 ===== */
+/* ===== 화면에 보이는 글자/모양 ===== */
 const LBL = {주: "D", 야: "N", 휴: "휴"};          // 표시 글자
-const CLS = {주: "k-d", 야: "k-n", 휴: "k-h"};      // 색상 클래스
+const CLS = {주: "k-d", 야: "k-n", 휴: "k-h"};      // 모양/색 클래스
 const KR  = {주: "주간", 야: "야간", 휴: "휴무"};
+const CELL_FS = "clamp(11px,3.6vw,17px)";
+// 근무 표시: D=노랑 원, N=진회색 원, 휴=빨간 글자. w=가로 크기, fs=글자 크기
+function sbHtml(s, w, fs, changed){
+  return `<span class="sbx" style="width:${w}"><span class="sb ${CLS[s]}" style="font-size:${fs}">${LBL[s]}</span>` +
+    `${changed ? '<i class="dot"></i>' : ""}</span>`;
+}
 
 /* ===== 상태 ===== */
 let team = store.get("team") || "A";
@@ -385,6 +398,12 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
+/* ===== 범례 ===== */
+const legendMain = ["주", "야", "휴"].map(s => `<span>${sbHtml(s, "18px", "11px")}${KR[s]}</span>`).join("");
+$("lg1").innerHTML = legendMain;
+$("lg1b").innerHTML = `<span><i class="dotl"></i>근무 변경</span><span><em>빨강</em>공휴일·일요일</span><span>작은 숫자 = 음력 1·15일</span><span>칸 안 글씨 = 메모</span>`;
+$("lg2").innerHTML = legendMain + `<span><i class="dotl"></i>근무 변경</span><span><i class="mehl-sw"></i>내 조 (조 글자를 누르면 바뀜)</span><span>날짜·근무를 누르면 상세·메모</span>`;
+
 /* ===== 렌더링 ===== */
 function renderTeams(){
   $("teams").style.display = view === "cal" ? "flex" : "none";
@@ -399,7 +418,7 @@ function renderNav(){
   const w = $("warn");
   if(year < HOL_FIRST || year > HOL_LAST){
     w.style.display = "block";
-    w.textContent = `공휴일 데이터는 ${HOL_FIRST}~${HOL_LAST}년만 들어 있어요. 이 해는 공휴일이 표시되지 않거나 일부만 표시돼요.`;
+    w.textContent = `공휴일·음력 데이터는 ${HOL_FIRST}~${HOL_LAST}년만 들어 있어요. 이 해는 공휴일·음력이 표시되지 않거나 일부만 표시돼요.`;
   } else w.style.display = "none";
   $("viewCal").classList.toggle("on", view === "cal");
   $("viewAll").classList.toggle("on", view === "all");
@@ -410,23 +429,44 @@ function renderCal(){
   $("dow").innerHTML = DOW.map(d => `<div class="dow">${d}</div>`).join("");
   const first = new Date(year, month, 1).getDay();
   const last = new Date(year, month + 1, 0).getDate();
+  const isSel = (y, m, d) => y === sel.y && m === sel.m && d === sel.d;
   let html = "";
-  for(let i = 0; i < first; i++) html += `<div class="cell empty"></div>`;
+
+  // 이전 달 날짜 (흐리게)
+  const py = month === 0 ? year - 1 : year, pm = month === 0 ? 11 : month - 1;
+  const pLast = new Date(py, pm + 1, 0).getDate();
+  const outCell = (y, m, d) => {
+    const wd = new Date(y, m, d).getDay();
+    return `<div class="cell out ${wd === 0 ? "sun" : ""} ${wd === 6 ? "sat" : ""} ${isSel(y, m, d) ? "sel" : ""}" data-y="${y}" data-m="${m}" data-d="${d}">` +
+      `<div class="top"><span class="d">${d}</span></div>` +
+      `<div class="bw">${sbHtml(effShift(team, y, m, d), "46%", CELL_FS, isChanged(team, y, m, d))}</div></div>`;
+  };
+  for(let i = first - 1; i >= 0; i--) html += outCell(py, pm, pLast - i);
+
   for(let d = 1; d <= last; d++){
     const k = keyOf(year, month, d);
     const s = effShift(team, year, month, d);
     const wd = new Date(year, month, d).getDay();
     const h = holidayOf(year, month, d);
     const memo = MEMO[k];
-    const cls = ["cell", CLS[s], wd === 0 ? "sun" : "", wd === 6 ? "sat" : "", h ? "hol" : "",
-      k === todayKey ? "today" : "", (year === sel.y && month === sel.m && d === sel.d) ? "sel" : "",
-      isChanged(team, year, month, d) ? "ov" : ""].join(" ");
-    html += `<div class="${cls}" data-d="${d}"><span class="d">${d}</span><span class="h">${h ? esc(h.short) : ""}</span>` +
-      `<span class="s">${LBL[s]}</span>${memo ? `<span class="m">${esc(memo.replace(/\s+/g, " "))}</span>` : ""}</div>`;
+    const lu = lunarLabel(year, month, d);
+    const cls = ["cell", wd === 0 ? "sun" : "", wd === 6 ? "sat" : "", h ? "hol" : "",
+      k === todayKey ? "today" : "", isSel(year, month, d) ? "sel" : ""].join(" ");
+    html += `<div class="${cls}" data-y="${year}" data-m="${month}" data-d="${d}">` +
+      `<div class="top"><span class="d">${d}</span>${h ? `<span class="h">${esc(h.short)}</span>` : (lu ? `<span class="l">${lu}</span>` : "")}</div>` +
+      `<div class="bw">${sbHtml(s, "46%", CELL_FS, isChanged(team, year, month, d))}</div>` +
+      `${memo ? `<div class="m">${esc(memo.replace(/\s+/g, " "))}</div>` : ""}</div>`;
   }
+
+  // 다음 달 날짜 (흐리게) - 마지막 주를 채움
+  const ny = month === 11 ? year + 1 : year, nm = month === 11 ? 0 : month + 1;
+  const tail = (7 - ((first + last) % 7)) % 7;
+  for(let d = 1; d <= tail; d++) html += outCell(ny, nm, d);
+
   $("cal").innerHTML = html;
   $("cal").querySelectorAll(".cell[data-d]").forEach(c => c.onclick = () => {
-    sel = {y: year, m: month, d: +c.dataset.d}; render();
+    sel = {y: +c.dataset.y, m: +c.dataset.m, d: +c.dataset.d};
+    year = sel.y; month = sel.m; render();
   });
 }
 
@@ -444,7 +484,7 @@ function renderDetail(){
   const changed = isChanged(team, y, m, d);
   $("editTitle").textContent = `${team}조 근무 변경`;
   $("seg").innerHTML = ["주", "야", "휴"].map(s =>
-    `<button data-s="${s}" class="${cur === s ? "on " + CLS[s] : ""}"><b>${LBL[s]}</b><small>${KR[s]}</small></button>`).join("") +
+    `<button data-s="${s}" class="${cur === s ? "on" : ""}">${sbHtml(s, "30px", "15px")}<small>${KR[s]}</small></button>`).join("") +
     `<button class="reset" data-s="" ${changed ? "" : "disabled"}>원래대로</button>`;
   $("seg").querySelectorAll("button").forEach(b => b.onclick = () => {
     const v = b.dataset.s;
@@ -463,7 +503,7 @@ function renderDetail(){
     const holWork = h && s !== "휴" ? "공휴일 근무" : "";
     const note = [ch ? `원래 ${LBL[baseShift(t, y, m, d)]}` : "", holWork].filter(Boolean).join(" · ");
     return `<div class="row ${t === team ? "me" : ""}"><span class="t">${t}조</span>` +
-      `<span class="badge ${CLS[s]}">${LBL[s]}${note ? `<small>${note}</small>` : ""}</span></div>`;
+      `<span class="rv">${note ? `<small>${note}</small>` : ""}${sbHtml(s, "30px", "15px", ch)}</span></div>`;
   }).join("");
 
   // 메모 (입력 중이면 건드리지 않음)
@@ -494,26 +534,38 @@ function renderList(){
   });
 }
 
-// 전체 조 근무: 날짜 줄마다 A·B·C·D조의 근무를 한눈에
+// 전체 조 근무: 한 주씩 [요일/날짜] + A·B·C·D조 줄 (내 조 줄은 노란색, 앞뒤 달 날짜는 흐리게)
 function renderAll(){
+  const first = new Date(year, month, 1).getDay();
   const last = new Date(year, month + 1, 0).getDate();
-  let html = `<div class="orow ohead"><div></div>` +
-    TEAMS.map(t => `<div class="ot ${t === team ? "me" : ""}">${t}조</div>`).join("") + `</div>`;
-  for(let d = 1; d <= last; d++){
-    const k = keyOf(year, month, d);
-    const wd = new Date(year, month, d).getDay();
-    const h = holidayOf(year, month, d);
-    const cls = ["orow", (wd === 0 || h) ? "red" : (wd === 6 ? "blue" : ""), wd === 1 ? "wk" : "", k === todayKey ? "tod" : ""].join(" ");
-    html += `<div class="${cls}" data-d="${d}"><div class="od"><b>${d}</b><span>${DOW[wd]}</span>` +
-      `${MEMO[k] ? "<i>✎</i>" : ""}${h ? `<em>${esc(h.short)}</em>` : ""}</div>` +
-      TEAMS.map(t => {
-        const s = effShift(t, year, month, d);
-        return `<div class="chip ${CLS[s]} ${isChanged(t, year, month, d) ? "ov" : ""}">${LBL[s]}</div>`;
-      }).join("") + `</div>`;
+  const weeks = Math.ceil((first + last) / 7);
+  const at = c => `data-y="${c.y}" data-m="${c.m}" data-d="${c.d}"`;
+  let html = `<div class="whead"><div></div>${DOW.map((n, i) => `<div class="${i === 0 ? "red" : i === 6 ? "blue" : ""}">${n}</div>`).join("")}</div>`;
+  for(let w = 0; w < weeks; w++){
+    const days = [];
+    for(let i = 0; i < 7; i++){
+      const t = new Date(year, month, 1 - first + w * 7 + i);
+      days.push({y: t.getFullYear(), m: t.getMonth(), d: t.getDate(), wd: i, out: t.getMonth() !== month});
+    }
+    html += `<div class="wk"><div class="wdr"><div></div>` + days.map(c => {
+      const k = keyOf(c.y, c.m, c.d), h = holidayOf(c.y, c.m, c.d);
+      const color = (c.wd === 0 || h) ? "red" : (c.wd === 6 ? "blue" : "");
+      return `<div class="wd ${color} ${c.out ? "out" : ""} ${k === todayKey ? "tod" : ""}" ${at(c)}><span class="n">${c.d}</span>` +
+        `${h ? `<span class="h">${esc(h.short)}</span>` : ""}${MEMO[k] ? "<i>✎</i>" : ""}</div>`;
+    }).join("") + `</div>`;
+    TEAMS.forEach(t => {
+      html += `<div class="wrow ${t === team ? "me" : ""}"><div class="lb" data-t="${t}">${t}</div>` +
+        days.map(c => `<div class="wc ${c.out ? "out" : ""}" ${at(c)}>${sbHtml(effShift(t, c.y, c.m, c.d), "52%", CELL_FS, isChanged(t, c.y, c.m, c.d))}</div>`).join("") + `</div>`;
+    });
+    html += `</div>`;
   }
   $("all").innerHTML = html;
-  $("all").querySelectorAll(".orow[data-d]").forEach(r => r.onclick = () => {
-    sel = {y: year, m: month, d: +r.dataset.d};
+  $("all").querySelectorAll(".lb[data-t]").forEach(l => l.onclick = () => {
+    team = l.dataset.t; store.set("team", team); render();
+  });
+  $("all").querySelectorAll("[data-d]").forEach(c => c.onclick = () => {
+    sel = {y: +c.dataset.y, m: +c.dataset.m, d: +c.dataset.d};
+    year = sel.y; month = sel.m;
     setView("cal");
     $("detailPanel").scrollIntoView({behavior: "smooth", block: "start"});
   });
